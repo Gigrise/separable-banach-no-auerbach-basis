@@ -1,0 +1,5 @@
+* text=auto eol=lf
+*.pdf binary
+# Preserve the exact bytes of the kernel-checked sources.
+anc/AuerbachCounterexample.lean -text diff
+anc/OMAStatements/S_mo_245516.lean -text diff

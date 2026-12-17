@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Please cite the preprint using the following details."
+type: software
+title: "Lean formalization for Separable Banach spaces with no Auerbach basis"
+authors:
+  - family-names: Cucimacra
+    given-names: Maxim
+repository-code: "https://github.com/Gigrise/separable-banach-no-auerbach-basis"
+version: "1"
+date-released: 2026-12-17
+preferred-citation:
+  type: unpublished
+  title: "Separable Banach spaces with no Auerbach basis"
+  authors:
+    - family-names: Cucimacra
+      given-names: Maxim
+  year: 2026
+  url: "https://github.com/Gigrise/separable-banach-no-auerbach-basis/releases/tag/v1"
+  notes: "Preprint, version 1"

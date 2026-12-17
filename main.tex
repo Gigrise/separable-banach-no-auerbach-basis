@@ -1,0 +1,464 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{
+  pdftitle={Separable Banach spaces with no Auerbach basis},
+  pdfauthor={Maxim Cucimacra}
+}
+\setlength{\textwidth}{6.05in}
+\setlength{\oddsidemargin}{0.225in}
+\setlength{\evensidemargin}{0.225in}
+\setlength{\textheight}{8.85in}
+\setlength{\topmargin}{-0.18in}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{20pt}
+\setlength{\footskip}{30pt}
+\raggedbottom
+\allowdisplaybreaks[1]
+\setlength{\emergencystretch}{1.2em}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\DeclareMathOperator{\NA}{NA}
+\DeclareMathOperator{\Span}{span}
+\DeclareMathOperator{\sgn}{sgn}
+\newcommand{\doi}[1]{\href{https://doi.org/#1}{doi:\nolinkurl{#1}}}
+
+\begin{document}
+
+\title[Separable Banach spaces with no Auerbach basis]{Separable Banach spaces with no Auerbach basis}
+\author{Maxim Cucimacra}
+\email{\href{mailto:maxim.cucimacra@gmail.com}{maxim.cucimacra@gmail.com}}
+\date{}
+\subjclass[2020]{Primary 46B20, 46B15; Secondary 46B03, 46B04}
+\keywords{Auerbach basis, Markushevich basis, biorthogonal system, Read norm, norm-attaining functional, renorming of $c_0$}
+
+\begin{abstract}
+We resolve in the negative the long-standing question of A.~Pe\l czy\'nski asking whether every separable infinite-dimensional real Banach space admits an Auerbach basis. More generally, let $(X,\norm{\cdot})$ be a real Banach space such that $\Span(\NA(X,\norm{\cdot}))$ is weak\textsuperscript{*}-modest in $X^*$. We prove that for every $\varepsilon > 0$ there exists a $(2+\varepsilon)$-equivalent strictly convex Read norm $p$ on $X$ such that $(X,p)$ admits no complete Auerbach system (of any cardinality), and hence no Markushevich--Auerbach basis. If $\Span(\NA(X,\norm{\cdot}))$ is modest in $X^*$, then moreover $(X,p)^{**}$ is strictly convex and $(X,p)^*$ is G\^ateaux smooth. Combining this with a theorem of Kadets, L\'opez, Mart\'in, and Werner (and a direct Sobczyk decomposition in the separable case), we deduce that every Banach space containing an isomorphic copy of $c_0$ and admitting a countable norming system of functionals---in particular, every separable Banach space containing $c_0$, such as $c_0$ and $C([0,1])$---admits an equivalent strictly convex Read norm with no complete Auerbach system. For $c_0$ itself, we also provide an elementary, completely self-contained construction via power-series evaluation and parity splitting, accompanied by a machine-checked Lean~4 formalization of the disproof.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+Let $X$ be a real Banach space with dual $X^*$. A \emph{biorthogonal system} in $X$ is a family $(x_i, f_i)_{i \in I} \subset X \times X^*$ satisfying $f_i(x_j) = \delta_{i,j}$ for all $i,j \in I$. Such a system is called
+\begin{itemize}
+  \item \emph{complete} (or \emph{fundamental}) if $\overline{\Span}\{x_i : i \in I\} = X$;
+  \item \emph{total} if $\bigcap_{i \in I} \ker(f_i) = \{0\}$ (equivalently, $\Span\{f_i : i \in I\}$ is weak\textsuperscript{*}-dense in $X^*$);
+  \item a \emph{Markushevich basis} (\emph{M-basis}) if it is both complete and total;
+  \item an \emph{Auerbach system} if $\norm{x_i} = \norm{f_i} = 1$ for every $i \in I$;
+  \item an \emph{Auerbach basis} (or \emph{Markushevich--Auerbach basis}) if it is simultaneously an M-basis and an Auerbach system.
+\end{itemize}
+
+By Auerbach's lemma \cite{Aue29}, every finite-dimensional normed space admits an Auerbach basis. In infinite dimensions, Markushevich \cite{Mar43} proved that every separable Banach space admits an M-basis, and Day \cite{Day62} proved that every infinite-dimensional Banach space contains an infinite-dimensional closed subspace admitting an Auerbach basis. Ovsepian and Pe\l czy\'nski \cite{OP75} established that every separable Banach space admits a bounded M-basis ($\sup_n \norm{x_n}\norm{f_n} < \infty$), and Pe\l czy\'nski \cite{Pel76} sharpened the bound to $1+\varepsilon$ for every $\varepsilon > 0$ (see also Vershynin \cite{Ver99} and Tselishchev \cite{Tse25} for $(1+\varepsilon_n)$-bounded M-bases). In \cite{Pel76}, Pe\l czy\'nski asked whether $\varepsilon$ can be set to $0$---that is, whether every separable Banach space admits an Auerbach basis (see \cite{HMVZ08,Bog13,GMZ16,Tse25,MO245516}).
+
+For \emph{non-separable} spaces, counterexamples have long been known: Plichko \cite{Pli86} showed that $c_0[0,1] + C[0,1] \subset \ell_\infty[0,1]$ has no Auerbach basis in its canonical norm; Godun \cite{God85,God90} and Godun--Lin--Troyanski \cite{GLT93} showed that every non-separable Banach space whose dual unit ball is weak\textsuperscript{*}-separable admits an equivalent norm with no Auerbach basis; and H\'ajek--Kania--Russo \cite{HKR20} constructed (under the Continuum Hypothesis) a renorming of $c_0(\omega_1)$ admitting no uncountable Auerbach system. On the positive side in the separable setting, Pe\l czy\'nski's theorem immediately implies that every separable Banach space admits a $(1+\varepsilon)$-equivalent norm with an Auerbach basis: if $(x_n,f_n)$ is a $(1+\varepsilon)$-bounded M-basis normalized with $\norm{x_n} = 1$ and $\norm{f_n} \le 1+\varepsilon$, then $q(x) := \max(\norm{x}, \sup_n \abs{f_n(x)})$ is $(1+\varepsilon)$-equivalent to $\norm{\cdot}$ and turns $(x_n,f_n)$ into an Auerbach basis (see \cite{HMVZ08}). Moreover, Bogucki \cite{Bog13} constructed explicit Auerbach bases in every finite-codimension subspace of $c_0$ and in $C(K)$ for every countable compact metric space $K$. Nevertheless, the existence of an Auerbach basis in an arbitrary separable Banach space remained open.
+
+In this note we answer Pe\l czy\'nski's question in the negative. Our mechanism builds on the Read-type renormings introduced by C.~J.~Read \cite{Read18}, analyzed by Rmoutil \cite{Rmo17}, and placed into a general operator-range framework by Kadets, L\'opez, Mart\'in, and Werner \cite{KLMW20}. Recall that $\NA(X,\norm{\cdot})$ denotes the set of functionals in $X^*$ attaining their norm on the closed unit ball $B_X$, and that an equivalent norm $p$ on $X$ is called a \emph{Read norm} if $\NA(X,p)$ contains no two-dimensional linear subspace. Following \cite[Definition~2.3]{KLMW20}, a linear subspace $Y \subset X^*$ is an \emph{operator range} if $Y = A(E)$ for some infinite-dimensional Banach space $E$ and bounded injective linear operator $A\colon E \to X^*$; a linear subspace $Z \subset X^*$ is \emph{modest} (respectively, \emph{weak\textsuperscript{*}-modest}) if there exists a separable norm-dense (respectively, weak\textsuperscript{*}-dense) operator range $Y \subset X^*$ with $Z \cap Y = \{0\}$.
+
+Our main result shows that suitably weighted Read norms obstruct complete Auerbach systems altogether.
+
+\begin{theorem}\label{thm:main}
+Let $(X,\norm{\cdot})$ be a real Banach space such that $\Span(\NA(X,\norm{\cdot}))$ is weak\textsuperscript{*}-modest in $X^*$. Then for every $\varepsilon > 0$ there exists a $(2+\varepsilon)$-equivalent strictly convex Read norm $p$ on $X$ such that $(X,p)$ admits no complete Auerbach system (of any cardinality), and in particular no Auerbach basis.
+
+If moreover $\Span(\NA(X,\norm{\cdot}))$ is modest in $X^*$, then $p$ can be chosen so that $(X,p)^{**}$ is strictly convex and $(X,p)^*$ is G\^ateaux smooth.
+\end{theorem}
+
+Combining Theorem~\ref{thm:main} with \cite[Theorem~4.1]{KLMW20} (and a direct Sobczyk decomposition in the separable case) yields a broad class of counterexamples. Recall that a Banach space admits a \emph{countable norming system of functionals} if it is isomorphic to a closed subspace of $\ell_\infty$ (in particular, every separable Banach space has this property).
+
+\begin{corollary}\label{cor:c0}
+Every real Banach space $X$ containing an isomorphic copy of $c_0$ and admitting a countable norming system of functionals---in particular, every separable Banach space containing $c_0$, such as $c_0$ and $C([0,1])$---admits an equivalent strictly convex Read norm with no complete Auerbach system and hence no Auerbach basis. If $X^*$ is separable, the norm may moreover be chosen so that $(X,p)^{**}$ is strictly convex and $(X,p)^*$ is G\^ateaux smooth.
+\end{corollary}
+
+The proof of Theorem~\ref{thm:main} is short and completely self-contained. For a sum norm $p(x) = \norm{x} + \sum_{n=0}^\infty r_n \abs{v_n^*(x)}$ with $v_n^* = T(e_n)$ generated by an injective contraction $T\colon \ell_1 \to X^*$ whose image avoids $\Span(\NA(X,\norm{\cdot}))$ and whose positive cone $\{\lambda v_n^* : n \ge 1,\, \lambda > 0\}$ is norm-dense in $Y$, Hahn--Banach on $X \oplus_1 \ell_1$ decomposes every unit-norm functional $f_i$ attaining its norm at $x_i$ as $f_i = g_i + T(u_i)$, where $g_i \in S_{X^*} \cap \NA(X,\norm{\cdot})$ and $(u_i)_n = t_{i,n} r_n$ with $\abs{t_{i,n}} \le 1$ and $t_{i,n} = \sgn(v_n^*(x_i))$ whenever $v_n^*(x_i) \ne 0$. Completeness of $\{x_i\}$ and cone-density of $\{v_n^* : n \ge 1\}$ force $v_0^*(x_i) \ne 0$ for infinitely many $i$ (otherwise $v_0^* \in \Span\{f_i : i \in I_0\}$ yields a finite linear combination cancelling all $u_i$'s on $n \ge 1$, impossible by sign-pattern realization). Choosing the single leading weight $r_0$ so that $r_0\norm{v_0^*} > 1 + \sum_{n=1}^\infty r_n\norm{v_n^*}$, a compact diagonal extraction on $[-1,1]^\N$ produces a subsequence $(k_m)$ along which $T(u_{k_m})$ converges in norm to a functional $w \in X^*$ of norm strictly exceeding $1$, contradicting $f_{k_m} \xrightarrow{w^*} 0$ and $\norm{g_{k_m}} = 1$.
+
+Section~\ref{sec:prelim} establishes the elementary preliminaries, including an explicit power-series and parity-splitting operator $T_0 = S \circ U\colon \ell_1 \to \ell_1$ and a self-contained lifting lemma from separable operator ranges to $\ell_1$. Section~\ref{sec:main} proves Theorem~\ref{thm:main} (including strict convexity, the Read-norm property, and the bidual refinement) and Corollary~\ref{cor:c0}. Section~\ref{sec:explicit} records the standalone explicit renorming of $c_0$ together with its machine-checked Lean~4 formalization (included in the ancillary directory \texttt{anc/}), and Section~\ref{sec:remarks} lists remaining open questions.
+
+\section{Preliminaries}\label{sec:prelim}
+
+Throughout, all Banach spaces are over $\R$, and $\N = \{0,1,2,\dots\}$. For a Banach space $(X,\norm{\cdot})$, $B_X$ and $S_X$ denote its closed unit ball and unit sphere, respectively. For an equivalent norm $p$ on $X$, we denote its dual norm on $X^*$ by $p^*$ and its bidual norm on $X^{**}$ by $p^{**}$.
+
+We begin with a self-contained proof of the Hahn--Banach decomposition for sum norms of the form $p(x) = \norm{x} + \norm{Rx}_1$ (cf.~\cite{KLMW20}).
+
+\begin{lemma}\label{lem:hb}
+Let $(X,\norm{\cdot})$ be a real Banach space, let $(v_n^*)_{n=0}^\infty \subset X^*$, and let $(r_n)_{n=0}^\infty$ be positive reals such that $\sum_{n=0}^\infty r_n \norm{v_n^*} < \infty$. Define the bounded linear operator $R\colon X \to \ell_1$ by $(Rx)_n := r_n v_n^*(x)$ and the equivalent norm
+\[
+  p(x) := \norm{x} + \norm{Rx}_1 = \norm{x} + \sum_{n=0}^\infty r_n \abs{v_n^*(x)} \qquad (x \in X).
+\]
+Suppose $x \in X$ and $f \in X^*$ satisfy $p(x) = p^*(f) = 1$ and $f(x) = 1$. Then there exist $g \in S_{X^*} \cap \NA(X,\norm{\cdot})$ and $t = (t_n)_{n=0}^\infty \in B_{\ell_\infty}$ such that:
+\begin{enumerate}
+  \item[(i)] $f(z) = g(z) + \sum_{n=0}^\infty t_n r_n v_n^*(z)$ for every $z \in X$ (equivalently, $f = g + \sum_{n=0}^\infty t_n r_n v_n^*$ in norm in $X^*$);
+  \item[(ii)] $g(x) = \norm{x}$ and $\norm{g} = 1$;
+  \item[(iii)] for every $n \in \N$ with $v_n^*(x) \ne 0$, one has $t_n = \sgn(v_n^*(x)) \in \{-1, 1\}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Endow $W := X \oplus_1 \ell_1$ with the norm $\norm{(z,y)}_W := \norm{z} + \norm{y}_1$. The map $\iota\colon (X,p) \to W$, $\iota(z) := (z, Rz)$, is a linear isometry onto its range $M := \iota(X) \subset W$. Define $f_0 \in M^*$ by $f_0(z, Rz) := f(z)$; then $\norm{f_0}_{M^*} = p^*(f) = 1$. By the Hahn--Banach theorem, $f_0$ extends to a functional $F \in W^*$ with $\norm{F}_{W^*} = 1$.
+
+Define $g \in X^*$ by $g(z) := F(z,0)$ and $t_n := F(0,e_n)$ for $n \in \N$, where $(e_n)_{n=0}^\infty$ is the canonical basis of $\ell_1$. Then $\norm{g} \le \norm{F}_{W^*} = 1$ and $\abs{t_n} = \abs{F(0,e_n)} \le \norm{F}_{W^*}\norm{(0,e_n)}_W = 1$ for all $n \in \N$. Since the partial sums $\sum_{n=0}^{N-1} y_n e_n$ converge to $y$ in $\ell_1$, continuity of $F$ gives $F(0,y) = \sum_{n=0}^\infty t_n y_n$ for every $y \in \ell_1$. Hence for every $z \in X$,
+\[
+  f(z) = F(z, Rz) = F(z,0) + F(0, Rz) = g(z) + \sum_{n=0}^\infty t_n r_n v_n^*(z).
+\]
+Because $\sum_{n=0}^\infty \abs{t_n} r_n \norm{v_n^*} \le \sum_{n=0}^\infty r_n \norm{v_n^*} < \infty$, the series $\sum_{n=0}^\infty t_n r_n v_n^*$ converges absolutely in $X^*$, proving~(i).
+
+Evaluating~(i) at $x$ gives
+\begin{align*}
+  1 = f(x) &= g(x) + \sum_{n=0}^\infty t_n r_n v_n^*(x) \\
+  &\le \norm{g}\norm{x} + \sum_{n=0}^\infty r_n \abs{v_n^*(x)} \le \norm{x} + \sum_{n=0}^\infty r_n \abs{v_n^*(x)} = p(x) = 1.
+\end{align*}
+Every inequality must therefore be an equality. Since $p(x) = 1$ forces $x \ne 0$, we have $\norm{x} > 0$, so $\norm{g}\norm{x} = \norm{x}$ gives $\norm{g} = 1$, and $g(x) = \norm{x}$ shows that $g \in S_{X^*} \cap \NA(X,\norm{\cdot})$ (attaining its norm at $x/\norm{x}$), establishing~(ii). Finally, $\sum_{n=0}^\infty r_n(\abs{v_n^*(x)} - t_n v_n^*(x)) = 0$ with each summand non-negative (as $r_n > 0$ and $\abs{t_n} \le 1$), so $t_n v_n^*(x) = \abs{v_n^*(x)}$ for every $n \in \N$, which yields~(iii).
+\end{proof}
+
+Next we record an elementary linear-algebraic lemma on prescribed evaluations by separating subspaces.
+
+\begin{lemma}\label{lem:signs}
+Let $V$ be a real vector space and let $Y$ be a linear space of linear functionals on $V$ separating points of $V$. For any finite linearly independent set $\{x_1, \dots, x_m\} \subset V$ and any scalars $(s_1, \dots, s_m) \in \R^m$, there exists $y^* \in Y$ such that $y^*(x_k) = s_k$ for every $k = 1, \dots, m$.
+\end{lemma}
+
+\begin{proof}
+Consider the linear map $\Lambda\colon Y \to \R^m$ given by $\Lambda(y^*) := (y^*(x_1), \dots, y^*(x_m))$. If $\Lambda$ were not surjective, there would exist a nonzero vector $(\alpha_1, \dots, \alpha_m) \in \R^m$ such that $y^*(\sum_{k=1}^m \alpha_k x_k) = \sum_{k=1}^m \alpha_k y^*(x_k) = 0$ for all $y^* \in Y$. Since $Y$ separates points of $V$, this forces $\sum_{k=1}^m \alpha_k x_k = 0$, contradicting linear independence.
+\end{proof}
+
+We now construct an explicit injective contraction $T_0 = S \circ U\colon \ell_1 \to \ell_1$ avoiding $c_{00}$ and having a norm-dense positive cone generated by $\{T_0(e_n) : n \ge 1\}$. Write $\mathrm{even}\colon \ell_1 \to \ell_1$ and $\mathrm{odd}\colon \ell_1 \to \ell_1$ for the canonical isometric embeddings into even and odd coordinates, respectively: $(\mathrm{even}(a))_{2k} := a_k$, $(\mathrm{even}(a))_{2k+1} := 0$, $(\mathrm{odd}(b))_{2k} := 0$, and $(\mathrm{odd}(b))_{2k+1} := b_k$.
+
+\begin{proposition}\label{prop:l1-operator}
+There exist explicit bounded linear contractions $S, U\colon \ell_1 \to \ell_1$ such that:
+\begin{enumerate}
+  \item[(i)] $S(\ell_1) \cap c_{00} = \{0\}$ (in particular $S$ is injective), and $S(\mathrm{even}(\ell_1))$ is norm-dense in $\ell_1$;
+  \item[(ii)] $T_0 := S \circ U\colon \ell_1 \to \ell_1$ is an injective contraction with $T_0(\ell_1) \cap c_{00} = \{0\}$, and setting $w_n := T_0(e_n) \in \ell_1 \setminus \{0\}$ ($n \in \N$), the positive cone $\{\lambda w_n : n \ge 1,\, \lambda > 0\}$ is norm-dense in $\ell_1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1 (Power-series evaluation $S$).} For $a = (a_m)_{m=0}^\infty \in \ell_1$ and $k \in \N$, define
+\[
+  (Sa)_k := 2^{-(k+1)} \sum_{m=0}^\infty a_m (2^{-(k+1)})^m.
+\]
+Since $\sum_{k=0}^\infty 2^{-(k+1)} = 1$, we have $\norm{Sa}_1 \le \norm{a}_1$. Moreover, if $Sa \in c_{00}$, choose $K \in \N$ such that $(Sa)_k = 0$ for all $k \ge K$. By strong induction on $m$, assuming $a_j = 0$ for all $j < m$, multiplying $(Sa)_k = 0$ by $2^{(k+1)(m+1)}$ yields
+\[
+  a_m = -\sum_{r=1}^\infty a_{m+r} (2^{-(k+1)})^r \qquad (k \ge K),
+\]
+whence $\abs{a_m} \le 2^{-(k+1)} \norm{a}_1 \to 0$ as $k \to \infty$, so $a_m = 0$. Thus $a = 0$, proving $S(\ell_1) \cap c_{00} = \{0\}$ and injectivity of $S$.
+
+\smallskip
+\noindent\emph{Step 2 (Density of $S(\mathrm{even}(\ell_1))$ via rational polynomials).} Embed $\Q[X]$ into $\mathrm{even}(\ell_1)$ by setting $(\iota P)_{2r} := \mathrm{coeff}_r(P)$ and $(\iota P)_{2r+1} := 0$. Then $(S(\iota P))_k = 2^{-(k+1)} P(4^{-(k+1)})$. For fixed $j, N \in \N$, define the rational polynomial
+\[
+  P_{j,N}(X) := 2^{j+1}\bigl(1 - (X - 4^{-(j+1)})^2\bigr)^N \in \Q[X].
+\]
+For $k = j$ we have $(S(\iota P_{j,N}))_j = 1$. For $k \ne j$, both $4^{-(k+1)}$ and $4^{-(j+1)}$ lie in $(0, \frac{1}{4}]$, so $\abs{4^{-(k+1)} - 4^{-(j+1)}}$ lies in $[\frac{3}{4}\cdot 4^{-(j+1)}, \frac{1}{4}]$. Setting $\eta_j := (\frac{3}{4}\cdot 4^{-(j+1)})^2 \in (0,1)$, we obtain
+\[
+  \norm{S(\iota P_{j,N}) - e_j}_1
+  \le 2^{j+1}(1 - \eta_j)^N \sum_{k=0}^\infty 2^{-(k+1)}
+  = 2^{j+1}(1 - \eta_j)^N \xrightarrow[N \to \infty]{} 0.
+\]
+Since $S(\iota(\Q[X]))$ is a $\Q$-linear subspace of $\ell_1$, its norm closure is a closed $\R$-linear subspace containing every $e_j$, hence equals $\ell_1$. In particular, $S(\mathrm{even}(\ell_1)) \supset S(\iota(\Q[X]))$ is norm-dense in $\ell_1$, establishing~(i).
+
+\smallskip
+\noindent\emph{Step 3 (Parity splitting $U$).} Enumerate $\Q[X]$ as a sequence $(P_n)_{n=0}^\infty$ in which every polynomial appears for infinitely many indices $n$, and set
+\[
+  u_n := \frac{1}{1 + \norm{\iota P_n}_1}\,\iota P_n \in B_{\ell_1} \cap \mathrm{even}(\ell_1) \qquad (n \in \N).
+\]
+Define $U\colon \ell_1 \to \ell_1$ by
+\[
+  (Ub)_{2k} := \sum_{n=0}^\infty \frac{b_n}{2}(u_n)_{2k}, \qquad
+  (Ub)_{2n+1} := \frac{b_n}{2}\,2^{-(n+2)} \qquad (b \in \ell_1,\; k,n \in \N).
+\]
+The even coordinates of $Ub$ have $\ell_1$-sum at most $\frac{1}{2}\norm{b}_1$ (as $\norm{u_n}_1 \le 1$) and the odd coordinates have $\ell_1$-sum at most $\frac{1}{8}\norm{b}_1$, so $\norm{Ub}_1 \le \norm{b}_1$. Inspecting coordinate $2n+1$ shows immediately that $U$ is injective. Thus $T_0 := S \circ U$ is an injective contraction with $T_0(\ell_1) \cap c_{00} = \{0\}$.
+
+For each $n \in \N$, $U(e_n) = \frac{1}{2}u_n + 2^{-(n+3)} e_{2n+1}$, so $w_n := T_0(e_n) = \frac{1}{2}S(u_n) + 2^{-(n+3)} S(e_{2n+1})$. Given $y \in \ell_1$ and $\delta > 0$, choose $P \in \Q[X]$ with $\norm{S(\iota P) - y}_1 < \delta/2$, and pick $n \ge 1$ such that $P_n = P$ and $2^{-(n+2)}(1 + \norm{\iota P}_1) < \delta/2$. Setting $\lambda := 2(1 + \norm{\iota P}_1) > 0$, we have $\frac{1}{2}\lambda u_n = \iota P$ and hence
+\[
+  \norm{\lambda w_n - y}_1
+  \le \norm{S(\iota P) - y}_1 + 2^{-(n+2)}(1 + \norm{\iota P}_1)\norm{S(e_{2n+1})}_1
+  < \frac{\delta}{2} + \frac{\delta}{2} = \delta.
+\]
+This proves~(ii).
+\end{proof}
+
+Combining Proposition~\ref{prop:l1-operator} with Markushevich's theorem yields a self-contained parameterization of any separable operator range by $\ell_1$.
+
+\begin{lemma}\label{lem:range-to-l1}
+Let $Y \subset X^*$ be a separable operator range in a dual Banach space $X^*$. Then there exists a bounded injective linear operator $T\colon \ell_1 \to Y \subset X^*$ with $\norm{T} = 1$ such that, setting $v_n^* := T(e_n) \in Y \setminus \{0\}$ ($n \in \N$), the positive cone $\{\lambda v_n^* : n \ge 1,\, \lambda > 0\}$ is norm-dense in $Y$.
+\end{lemma}
+
+\begin{proof}
+Write $Y = A(E)$ where $E$ is an infinite-dimensional Banach space and $A\colon E \to X^*$ is bounded and injective. Let $\{y_m : m \in \N\}$ be a countable norm-dense subset of $Y$, choose $z_m \in E$ with $A(z_m) = y_m$, and set $E_0 := \overline{\Span}\{z_m : m \in \N\} \subset E$. Then $E_0$ is a separable Banach space; it is infinite-dimensional because $Y = A(E)$ is infinite-dimensional whereas if $E_0$ were finite-dimensional then $A(E_0)$ would be finite-dimensional and closed, contradicting $Y \subset \overline{\{y_m : m \in \N\}} \subset \overline{A(E_0)}$.
+
+By Markushevich's theorem \cite{Mar43}, $E_0$ admits an M-basis $(b_k, b_k^*)_{k=0}^\infty$ normalized so that $\norm{b_k} = 1$ for all $k \in \N$. Define $J\colon \ell_1 \to E_0$ by $J(a) := \sum_{k=0}^\infty a_k b_k$. Then $\norm{J} \le 1$, $J$ is injective (since $b_m^*(J(a)) = a_m$ for all $m \in \N$ by continuity and biorthogonality), and $J(\ell_1) \supset \Span\{b_k : k \in \N\}$ is norm-dense in $E_0$. Consequently, $(A \circ J)(\ell_1)$ is norm-dense in $A(E_0)$, and hence norm-dense in $Y$.
+
+Let $T_0\colon \ell_1 \to \ell_1$ be the injective contraction from Proposition~\ref{prop:l1-operator}(ii) with $w_n := T_0(e_n)$. Then $T_1 := A \circ J \circ T_0\colon \ell_1 \to Y \subset X^*$ is bounded, injective, and nonzero; set $T := \norm{T_1}^{-1} T_1$ and $v_n^* := T(e_n) = \norm{T_1}^{-1}(A \circ J)(w_n)$. Because $\{\lambda w_n : n \ge 1,\, \lambda > 0\}$ is norm-dense in $\ell_1$ and $\norm{T_1}^{-1}(A \circ J)\colon \ell_1 \to Y$ is continuous with norm-dense range in $Y$, the positive cone $\{\lambda v_n^* : n \ge 1,\, \lambda > 0\}$ is norm-dense in $Y$.
+\end{proof}
+
+\section{Proof of Theorem~\ref{thm:main} and Corollary~\ref{cor:c0}}\label{sec:main}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}]
+Fix $\varepsilon > 0$. By hypothesis, there exists a separable weak\textsuperscript{*}-dense operator range $Y \subset X^*$ (norm-dense if $\Span(\NA(X,\norm{\cdot}))$ is modest) such that $\Span(\NA(X,\norm{\cdot})) \cap Y = \{0\}$. By Lemma~\ref{lem:range-to-l1}, there exists a bounded injective linear operator $T\colon \ell_1 \to Y \subset X^*$ with $\norm{T} = 1$ such that, setting $v_n^* := T(e_n) \in Y \setminus \{0\}$ ($n \in \N$), the positive cone $\{\lambda v_n^* : n \ge 1,\, \lambda > 0\}$ is norm-dense in $Y$. Note that since $Y$ is weak\textsuperscript{*}-dense in $X^*$, $Y$ separates points of $X$.
+
+Choose the positive weights
+\[
+  r_0 := \frac{1 + \varepsilon/2}{\norm{v_0^*}}, \qquad r_n := \frac{\varepsilon}{4}\, 2^{-n} \quad (n \ge 1).
+\]
+Since $\norm{v_n^*} = \norm{T(e_n)} \le \norm{T} = 1$ for every $n \in \N$, we have
+\[
+  \sum_{n=0}^\infty r_n = r_0 + \frac{\varepsilon}{4} < \infty, \qquad
+  r_0 \norm{v_0^*} = 1 + \frac{\varepsilon}{2}, \qquad
+  \sum_{n=1}^\infty r_n \norm{v_n^*} \le \sum_{n=1}^\infty r_n = \frac{\varepsilon}{4}.
+\]
+Define the equivalent norm
+\[
+  p(x) := \norm{x} + \sum_{n=0}^\infty r_n \abs{v_n^*(x)} \qquad (x \in X).
+\]
+For every $x \in X$,
+\[
+  \norm{x} \le p(x) \le \left(1 + r_0\norm{v_0^*} + \sum_{n=1}^\infty r_n\norm{v_n^*}\right)\norm{x} \le \left(2 + \frac{3\varepsilon}{4}\right)\norm{x} \le (2+\varepsilon)\norm{x},
+\]
+so $p$ is $(2+\varepsilon)$-equivalent to $\norm{\cdot}$.
+
+\smallskip
+\noindent\emph{Step 1 (Strict convexity of $p$, and bidual refinement in the modest case).}
+Suppose $x, y \in S_{(X,p)}$ satisfy $p(\frac{x+y}{2}) = 1$. Then $2 = p(x+y) \le p(x) + p(y) = 2$, which forces $\abs{v_n^*(x) + v_n^*(y)} = \abs{v_n^*(x)} + \abs{v_n^*(y)}$, and hence $v_n^*(x)v_n^*(y) \ge 0$, for every $n \in \N$. If $x$ and $y$ were linearly independent, Lemma~\ref{lem:signs} would give $y^* \in Y$ with $y^*(x) = 1$ and $y^*(y) = -1$; by cone-density of $\{v_n^* : n \ge 1\}$ in $Y$, there would exist $n \ge 1$ with $v_n^*(x) > 0$ and $v_n^*(y) < 0$, contradicting $v_n^*(x)v_n^*(y) \ge 0$. Hence $y = \pm x$. Since $Y$ separates points of $X$ and $x \ne 0$, some $v_n^*(x) \ne 0$, ruling out $y = -x$. Thus $x = y$, so $(X,p)$ is strictly convex.
+
+Assume now that $Y$ is norm-dense in $X^*$ (the modest case). Recall the linear isometry $\iota\colon (X,p) \to X \oplus_1 \ell_1$, $\iota(z) = (z, Rz)$, from Lemma~\ref{lem:hb}. Its bitranspose $\iota^{**}\colon (X,p)^{**} \to (X \oplus_1 \ell_1)^{**} = X^{**} \oplus_1 \ell_1^{**}$ is again a linear isometry. Under the isometric identification $(X \oplus_1 \ell_1)^* = X^* \oplus_\infty \ell_\infty$, we have $\iota^*(x^*, t) = x^* + \sum_{n=0}^\infty t_n r_n v_n^*$ (norm-convergent in $X^*$), so for every $x^{**} \in X^{**}$,
+\[
+  (\iota^{**} x^{**})(x^*, t) = x^{**}(x^*) + \sum_{n=0}^\infty t_n r_n x^{**}(v_n^*),
+\]
+where $\sum_{n=0}^\infty \abs{r_n x^{**}(v_n^*)} \le \norm{x^{**}}\sum_{n=0}^\infty r_n \norm{v_n^*} < \infty$. Hence $\iota^{**}(x^{**}) = (x^{**}, (r_n x^{**}(v_n^*))_{n=0}^\infty)$ lies in $X^{**} \oplus_1 \ell_1 \subset X^{**} \oplus_1 \ell_1^{**}$, giving
+\[
+  p^{**}(x^{**}) = \norm{x^{**}} + \sum_{n=0}^\infty r_n \abs{x^{**}(v_n^*)} \qquad (x^{**} \in X^{**}).
+\]
+Since $Y$ is norm-dense in $X^*$, $Y$ separates points of $X^{**}$. Repeating the strict convexity argument verbatim on $X^{**}$ via Lemma~\ref{lem:signs} shows that $(X,p)^{**}$ is strictly convex. By standard duality (strict convexity of the dual of a Banach space implies G\^ateaux smoothness of the predual), $(X,p)^*$ is G\^ateaux smooth.
+
+\smallskip
+\noindent\emph{Step 2 ($p$ is a Read norm).}
+We verify the strengthened Read-norm property (cf.~\cite[Theorem~3.1]{KLMW20}): if $h_1, h_2 \in S_{(X,p)^*} \cap \NA(X,p)$ are linearly independent, then at least one of $h_1 + h_2$ or $h_1 - h_2$ does not belong to $\NA(X,p)$ (in particular, $\NA(X,p)$ contains no two-dimensional linear subspace).
+
+Suppose to the contrary that both $h_1 + h_2$ and $h_1 - h_2$ lie in $\NA(X,p)$. Since $h_1, h_2$ are linearly independent, $a := p^*(h_1 + h_2) > 0$ and $b := p^*(h_1 - h_2) > 0$. Set $h_+ := a^{-1}(h_1 + h_2)$ and $h_- := b^{-1}(h_1 - h_2)$, and choose $x_1, x_2, x_+, x_- \in S_{(X,p)}$ where $h_1, h_2, h_+, h_-$ attain their $p^*$-norms. Applying Lemma~\ref{lem:hb} to each $h_j$ ($j \in \{1,2,+,-\}$) yields $g_j \in S_{X^*} \cap \NA(X,\norm{\cdot})$ and $u_j = (t_{j,n} r_n)_{n=0}^\infty \in \ell_1$ with $h_j = g_j + T(u_j)$ and $t_{j,n} = \sgn(v_n^*(x_j))$ whenever $v_n^*(x_j) \ne 0$. From $h_1 + h_2 - a h_+ = 0$ we get
+\[
+  T(u_1 + u_2 - a u_+) = -(g_1 + g_2 - a g_+) \in T(\ell_1) \cap \Span(\NA(X,\norm{\cdot})) = \{0\}.
+\]
+Injectivity of $T$ and $r_n > 0$ give $t_{1,n} + t_{2,n} - a t_{+,n} = 0$ for all $n \in \N$; similarly $h_1 - h_2 - b h_- = 0$ gives $t_{1,n} - t_{2,n} - b t_{-,n} = 0$ for all $n \in \N$.
+
+If $x_1$ and $x_2$ are linearly independent, we can find $y^* \in Y$ with $y^*(x_1) > 0$, $y^*(x_2) < 0$, and $y^*(x_+) \ne 0$: indeed, if $x_1, x_2, x_+$ are linearly independent this follows directly from Lemma~\ref{lem:signs}, while if $x_+ = \alpha x_1 + \beta x_2$ with $(\alpha,\beta) \ne (0,0)$, pick $(s_1, s_2) \in (0,\infty) \times (-\infty, 0)$ with $\alpha s_1 + \beta s_2 \ne 0$ and apply Lemma~\ref{lem:signs} to $\{x_1, x_2\}$. By cone-density of $\{v_n^* : n \ge 1\}$ in $Y$, there exists $n \ge 1$ with $v_n^*(x_1) > 0$, $v_n^*(x_2) < 0$, and $v_n^*(x_+) \ne 0$, forcing $t_{1,n} = 1$, $t_{2,n} = -1$, and $t_{+,n} \in \{-1, 1\}$, whence $0 = 1 - 1 = a t_{+,n} = \pm a$, contradicting $a > 0$.
+
+If instead $x_1$ and $x_2$ are linearly dependent, then $x_2 = x_1$ or $x_2 = -x_1$. If $x_2 = x_1$, then $h_-(x_1) = b^{-1}(h_1(x_1) - h_2(x_1)) = 0$ whereas $h_-(x_-) = 1$, so $x_1, x_-$ are linearly independent; choosing $n \ge 1$ via Lemma~\ref{lem:signs} and cone-density with $v_n^*(x_1) > 0$ and $v_n^*(x_-) > 0$ gives $t_{1,n} = t_{2,n} = t_{-,n} = 1$ and $0 = 1 - 1 = b$, a contradiction. If $x_2 = -x_1$, then $h_2(x_1) = -h_2(x_2) = -1$, so $h_+(x_1) = 0$ whereas $h_+(x_+) = 1$, making $x_1, x_+$ linearly independent; choosing $n \ge 1$ with $v_n^*(x_1) > 0$ and $v_n^*(x_+) > 0$ gives $v_n^*(x_2) < 0$, hence $t_{1,n} = 1$, $t_{2,n} = -1$, $t_{+,n} = 1$, and $0 = 1 - 1 = a$, again a contradiction.
+
+\smallskip
+\noindent\emph{Step 3 (Non-existence of a complete Auerbach system).}
+Assume for contradiction that $(x_i, f_i)_{i \in I}$ is a complete Auerbach system in $(X,p)$:
+\[
+  \overline{\Span}\{x_i : i \in I\} = X, \qquad f_i(x_j) = \delta_{i,j}, \qquad p(x_i) = p^*(f_i) = 1 \quad (i,j \in I).
+\]
+For each $i \in I$, Lemma~\ref{lem:hb} yields $g_i \in S_{X^*} \cap \NA(X,\norm{\cdot})$ and $t_i = (t_{i,n})_{n=0}^\infty \in B_{\ell_\infty}$ such that
+\begin{equation}\label{eq:decomp}
+  f_i = g_i + \sum_{n=0}^\infty t_{i,n} r_n v_n^* = g_i + T(u_i),
+\end{equation}
+where $u_i := (t_{i,n} r_n)_{n=0}^\infty \in \ell_1$ (since $\sum_{n=0}^\infty \abs{t_{i,n}} r_n \le \sum_{n=0}^\infty r_n < \infty$), and $t_{i,n} = \sgn(v_n^*(x_i))$ whenever $v_n^*(x_i) \ne 0$.
+
+\smallskip
+\noindent\textbf{Claim.} \emph{The set $I_0 := \{i \in I : v_0^*(x_i) \ne 0\}$ is infinite.}
+
+\smallskip
+Suppose to the contrary that $I_0$ is finite. Set $c_i := v_0^*(x_i)$ for $i \in I_0$, and consider the continuous linear functional
+\[
+  \psi := v_0^* - \sum_{i \in I_0} c_i f_i \in X^*.
+\]
+By biorthogonality, $\psi(x_j) = v_0^*(x_j) - \sum_{i \in I_0} c_i \delta_{i,j} = 0$ for every $j \in I$ (both for $j \in I_0$ and for $j \in I \setminus I_0$). Since $\Span\{x_j : j \in I\}$ is dense in $(X,p)$, we have $\psi = 0$, i.e., $v_0^* = \sum_{i \in I_0} c_i f_i$. Note that $I_0$ is nonempty because $v_0^* \ne 0$. Substituting \eqref{eq:decomp} into $T(e_0) = v_0^* = \sum_{i \in I_0} c_i f_i$ yields
+\[
+  T\!\left(e_0 - \sum_{i \in I_0} c_i u_i\right) = \sum_{i \in I_0} c_i g_i \in T(\ell_1) \cap \Span(\NA(X,\norm{\cdot})) = \{0\}.
+\]
+Since $T$ is injective, $e_0 = \sum_{i \in I_0} c_i u_i$ in $\ell_1$. Comparing coordinate $n \ge 1$ and dividing by $r_n > 0$ gives
+\begin{equation}\label{eq:cancel}
+  \sum_{i \in I_0} c_i t_{i,n} = 0 \qquad (\forall n \ge 1).
+\end{equation}
+On the other hand, $\{x_i : i \in I_0\}$ is linearly independent (by biorthogonality) and $Y$ separates points of $X$. By Lemma~\ref{lem:signs}, there exists $y_0^* \in Y$ such that $y_0^*(x_i) = \sgn(c_i)$ for all $i \in I_0$. By norm-density of $\{\lambda v_n^* : n \ge 1,\, \lambda > 0\}$ in $Y$ and norm-continuity of evaluation at each $x_i$, there exist $n \ge 1$ and $\lambda > 0$ such that $\sgn(c_i) (\lambda v_n^*)(x_i) > 0$, hence $\sgn(c_i) v_n^*(x_i) > 0$, for every $i \in I_0$. In particular, $v_n^*(x_i) \ne 0$ and therefore $t_{i,n} = \sgn(v_n^*(x_i)) = \sgn(c_i)$ for all $i \in I_0$. Substituting into \eqref{eq:cancel} gives
+\[
+  0 = \sum_{i \in I_0} c_i \sgn(c_i) = \sum_{i \in I_0} \abs{c_i} > 0,
+\]
+a contradiction. This proves the Claim.
+
+\smallskip
+Since $I_0$ is infinite and $t_{i,0} = \sgn(v_0^*(x_i)) \in \{-1, 1\}$ for all $i \in I_0$, by the pigeonhole principle there exist a sign $\sigma \in \{-1, 1\}$ and a sequence $(j_m)_{m=0}^\infty$ of pairwise distinct indices in $I_0$ such that $t_{j_m, 0} = \sigma$ for all $m \in \N$. Because $[-1,1]^\N$ is compact and metrizable in the product topology, we may pass to a subsequence $(k_m)_{m=0}^\infty$ of $(j_m)_{m=0}^\infty$ such that for every $n \in \N$ the limit
+\[
+  t^\infty_n := \lim_{m \to \infty} t_{k_m, n} \in [-1,1]
+\]
+exists; clearly $t^\infty_0 = \sigma$.
+
+Set $u_\infty := (t^\infty_n r_n)_{n=0}^\infty \in \ell_1$ and $w := T(u_\infty) = \sum_{n=0}^\infty t^\infty_n r_n v_n^* \in X^*$. Then
+\begin{equation}\label{eq:w-lower}
+  \norm{w} \ge \norm{\sigma r_0 v_0^*} - \sum_{n=1}^\infty \abs{t^\infty_n} r_n \norm{v_n^*}
+  \ge \left(1 + \frac{\varepsilon}{2}\right) - \frac{\varepsilon}{4} = 1 + \frac{\varepsilon}{4}.
+\end{equation}
+Furthermore, since $\abs{t_{k_m,n} - t^\infty_n} \le 2$, $t_{k_m,n} \to t^\infty_n$ for each $n$, and $\sum_{n=0}^\infty r_n < \infty$, the dominated convergence theorem gives
+\begin{equation}\label{eq:Tu-conv}
+  \norm{T(u_{k_m}) - w} \le \norm{u_{k_m} - u_\infty}_1 = \sum_{n=0}^\infty \abs{t_{k_m, n} - t^\infty_n} r_n \xrightarrow[m \to \infty]{} 0.
+\end{equation}
+
+By \eqref{eq:w-lower}, we can pick $z \in B_X$ (i.e., $\norm{z} \le 1$) such that $w(z) > 1 + \varepsilon/8$. We claim that $f_{k_m}(z) \to 0$ as $m \to \infty$. Indeed, given $\eta > 0$, density of $\Span\{x_i : i \in I\}$ in $(X,p)$ provides a finite subset $F \subset I$ and scalars $(\alpha_i)_{i \in F}$ such that $p(z - \sum_{i \in F} \alpha_i x_i) < \eta$. Because the indices $k_m$ are pairwise distinct, $k_m \notin F$ for all sufficiently large $m$; for such $m$, biorthogonality gives $f_{k_m}(\sum_{i \in F} \alpha_i x_i) = 0$, whence
+\[
+  \abs{f_{k_m}(z)} = \left\lvert f_{k_m}\!\left(z - \sum_{i \in F} \alpha_i x_i\right)\right\rvert \le p^*(f_{k_m})\, p\!\left(z - \sum_{i \in F} \alpha_i x_i\right) < \eta.
+\]
+Finally, by \eqref{eq:decomp} and \eqref{eq:Tu-conv},
+\[
+  g_{k_m}(z) = f_{k_m}(z) - (T(u_{k_m}))(z) \xrightarrow[m \to \infty]{} -w(z),
+\]
+so
+\[
+  1 + \frac{\varepsilon}{8} < w(z) = \lim_{m \to \infty} \abs{g_{k_m}(z)} \le \limsup_{m \to \infty} \norm{g_{k_m}}\norm{z} \le 1,
+\]
+a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Corollary~\ref{cor:c0}]
+By \cite[Theorem~4.1]{KLMW20}, every real Banach space $X$ containing an isomorphic copy of $c_0$ and admitting a countable norming system of functionals has an equivalent norm $\norm{\cdot}$ for which $\Span(\NA(X,\norm{\cdot}))$ is weak\textsuperscript{*}-modest in $X^*$, so the first assertion follows from Theorem~\ref{thm:main}.
+
+When $X$ is separable (which is automatic if $X^*$ is separable), one also obtains both assertions directly without invoking \cite[Theorem~4.1]{KLMW20}. Indeed, by Sobczyk's theorem \cite{Sob41}, the isomorphic copy of $c_0$ in $X$ is complemented, so $X$ is isomorphic to $c_0 \oplus_\infty Z$ for a closed separable subspace $Z \subset X$. Under the dual identification $(c_0 \oplus_\infty Z)^* = \ell_1 \oplus_1 Z^*$, a functional $(\phi,\psi) \in \ell_1 \oplus_1 Z^*$ attains its norm on $B_{c_0 \oplus_\infty Z} = B_{c_0} \times B_Z$ only if $\phi$ attains its norm on $B_{c_0}$, i.e., $\phi \in c_{00}$. Hence $\Span(\NA(c_0 \oplus_\infty Z)) \subset c_{00} \times Z^*$.
+
+Choose a countable subset $\{z_k^* : k \in \N\} \subset B_{Z^*}$ whose linear span is weak\textsuperscript{*}-dense in $Z^*$ (and norm-dense in $Z^*$ when $X^*$, hence $Z^*$, is separable; if $Z = \{0\}$, set $z_k^* = 0$), and define $J\colon \ell_1 \to Z^*$ by $J(b) := \sum_{k=0}^\infty b_k z_k^*$. With the contraction $S\colon \ell_1 \to \ell_1$ from Proposition~\ref{prop:l1-operator}(i), define the bounded linear map $\Phi\colon \ell_1 \oplus_1 \ell_1 \to \ell_1 \oplus_1 Z^*$ by
+\[
+  \Phi(a,b) := \bigl(S(\mathrm{even}(a) + \mathrm{odd}(b)),\; J(b)\bigr).
+\]
+If $\Phi(a,b) \in c_{00} \times Z^*$, then $S(\mathrm{even}(a) + \mathrm{odd}(b)) \in S(\ell_1) \cap c_{00} = \{0\}$, so $\mathrm{even}(a) + \mathrm{odd}(b) = 0$ and thus $a = b = 0$; in particular $\Phi$ is injective and $Y := \Phi(\ell_1 \oplus_1 \ell_1)$ is a separable operator range avoiding $c_{00} \times Z^*$.
+
+In the general separable case, if $(x_0, z) \in c_0 \oplus_\infty Z$ annihilates $Y$, then taking $b = 0$ shows that $x_0$ annihilates the norm-dense subspace $S(\mathrm{even}(\ell_1)) \subset \ell_1$, whence $x_0 = 0$; taking $b = e_k$ then gives $z_k^*(z) = 0$ for all $k$, whence $z = 0$. Thus $Y$ is weak\textsuperscript{*}-dense in $\ell_1 \oplus_1 Z^*$. When $X^*$ is separable, $J(\ell_1)$ is norm-dense in $Z^*$: given $(u, z^*) \in \ell_1 \oplus_1 Z^*$ and $\delta > 0$, choose $b \in \ell_1$ with $\norm{J(b) - z^*}_{Z^*} < \delta/2$, and then choose $a \in \ell_1$ with $\norm{S(\mathrm{even}(a)) - (u - S(\mathrm{odd}(b)))}_1 < \delta/2$ (by Proposition~\ref{prop:l1-operator}(i)) to get $\norm{\Phi(a,b) - (u, z^*)} < \delta$. Thus $Y$ is norm-dense in $\ell_1 \oplus_1 Z^*$, so $\Span(\NA(c_0 \oplus_\infty Z))$ is modest in $(c_0 \oplus_\infty Z)^*$. Applying Theorem~\ref{thm:main} completes the proof.
+\end{proof}
+
+\section{An explicit counterexample on \texorpdfstring{$c_0$}{c0} and formal verification in Lean~4}\label{sec:explicit}
+
+For $X = c_0$ in its canonical supremum norm $\norm{\cdot}_\infty$, we have $\NA(c_0, \norm{\cdot}_\infty) = c_{00}$, so Proposition~\ref{prop:l1-operator}(ii) supplies the operator $T_0 = S \circ U\colon \ell_1 \to \ell_1$ directly without invoking Markushevich's theorem, Sobczyk's theorem, or Lemma~\ref{lem:range-to-l1}.
+
+\begin{theorem}\label{thm:explicit}
+Let $T_0 = S \circ U\colon \ell_1 \to \ell_1$ be the explicit injective contraction of Proposition~\ref{prop:l1-operator}(ii), and set $v_n := T_0(e_n) \in \ell_1 \setminus \{0\}$ ($n \in \N$). For every $\varepsilon > 0$ and the weights $r_0 := (1+\varepsilon/2)/\norm{v_0}_1$, $r_n := (\varepsilon/4)\,2^{-n}$ ($n \ge 1$)---or concretely $r_0 := 10/\norm{v_0}_1$, $r_n := 2^{-(n+1)}$ ($n \ge 1$)---the norm
+\[
+  p(x) := \norm{x}_\infty + \sum_{n=0}^\infty r_n \abs{\ip{v_n}{x}} \qquad (x \in c_0)
+\]
+is an equivalent strictly convex Read norm on $c_0$ whose bidual is strictly convex, whose dual is G\^ateaux smooth, and which admits no complete Auerbach system (and hence no Auerbach basis).
+\end{theorem}
+
+\begin{proof}
+Since $T_0(\ell_1) \cap c_{00} = \{0\}$ and $\{\lambda v_n : n \ge 1,\, \lambda > 0\}$ is norm-dense in $\ell_1$, the proof of Theorem~\ref{thm:main} applies directly with $T = T_0$ and $Y = T_0(\ell_1)$ (with the concrete weights $r_0 = 10/\norm{v_0}_1$, $r_n = 2^{-(n+1)}$ giving $\norm{w}_1 \ge 10 - \frac{1}{2} = 9.5$ and $\norm{x}_\infty \le p(x) \le 11.5\norm{x}_\infty$).
+\end{proof}
+
+To eliminate any risk of subtle analytical oversights, the concrete counterexample of Theorem~\ref{thm:explicit} (with $r_0 = 10/\norm{v_0}_1$ and $r_n = 2^{-(n+1)}$ for $n \ge 1$) has been completely formalized and machine-checked in Lean~4 (version \texttt{v4.33.1}) using Mathlib. The formalization is included in the ancillary directory \texttt{anc/} (\texttt{AuerbachCounterexample.lean}, \texttt{OMAStatements/S\_mo\_245516.lean}, \texttt{lakefile.toml}, \texttt{lean-toolchain}, and \texttt{README.txt}) and was also submitted to the Open Math Agents repository \cite{OMA304371}.
+
+The target proposition is the standard formulation of Pe\l czy\'nski's problem:
+\begin{quote}\small\raggedright\ttfamily
+theorem OMA.S\_mo\_245516.main :\\
+\quad $\forall$ (X : Type) [NormedAddCommGroup X] [NormedSpace $\R$ X]\\
+\quad\quad [CompleteSpace X] [TopologicalSpace.SeparableSpace X],\\
+\quad\quad $\neg$ FiniteDimensional $\R$ X $\to$\\
+\quad\quad $\exists$ (x : $\N$ $\to$ X) (f : $\N$ $\to$ (X $\to_L[\R]$ $\R$)),\\
+\quad\quad\quad Dense (Submodule.span $\R$ (Set.range x) : Set X) $\wedge$\\
+\quad\quad\quad ($\forall$ i j, f i (x j) = if i = j then 1 else 0) $\wedge$\\
+\quad\quad\quad ($\forall$ v : X, ($\forall$ i, f i v = 0) $\to$ v = 0) $\wedge$\\
+\quad\quad\quad ($\forall$ i, $\norm{\text{x i}}$ = 1 $\wedge$ $\norm{\text{f i}}$ = 1)
+\end{quote}
+The file \texttt{AuerbachCounterexample.lean} constructs the concrete Banach space \texttt{C0Read}, establishes its completeness, separability, and infinite-dimensionality, formalizes Lemma~\ref{lem:hb} via Mathlib's Hahn--Banach theorem \texttt{exists\_extension\_norm\_eq}, and proves
+\[
+  \texttt{theorem OMA.disproof : $\neg$ (type\_of\% @OMA.S\_mo\_245516.main)}.
+\]
+The file compiles cleanly under the strict Lean~4 compiler flags \texttt{-DautoImplicit=false}, \texttt{-DrelaxedAutoImplicit=false}, and \texttt{-DwarningAsError=true}, depends exclusively on the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}, passes the repository's kernel statement guard, and passes independent kernel replay via \texttt{leanchecker}.
+
+\section{Concluding remarks and open questions}\label{sec:remarks}
+
+We close with three natural questions that remain open.
+
+\begin{remark}[{The canonical norm on $C([0,1])$}]
+Corollary~\ref{cor:c0} equips $C([0,1])$ with an equivalent strictly convex Read norm admitting no Auerbach basis. However, whether $C([0,1])$ in its \emph{canonical} supremum norm $\norm{\cdot}_\infty$ admits an Auerbach basis (see \cite{GMZ16}) remains open.
+\end{remark}
+
+\begin{remark}[Reflexive spaces and renormings of $\ell_2$]
+By a result of Bandyopadhyay and Godefroy \cite[Proposition~2.23]{BG06}, every Banach space $X$ with the Radon--Nikod\'ym property satisfies $\Span(\NA(X,\norm{\cdot})) = X^*$ for every equivalent norm, so the weak\textsuperscript{*}-modest mechanism of Theorem~\ref{thm:main} cannot apply to reflexive spaces. It remains open whether every reflexive separable Banach space---or even every equivalent renorming of the Hilbert space $\ell_2$---admits an Auerbach basis.
+\end{remark}
+
+\begin{remark}[Sharpness of the Banach--Mazur distance]
+Theorem~\ref{thm:main} produces a $(2+\varepsilon)$-equivalent norm on $c_0$ without an Auerbach basis for every $\varepsilon > 0$. By contrast, Pe\l czy\'nski's theorem \cite{Pel76} implies that every separable Banach space admits a $(1+\varepsilon)$-equivalent norm \emph{with} an Auerbach basis (see \cite{HMVZ08}). Does $c_0$ admit, for every $\varepsilon > 0$, a $(1+\varepsilon)$-equivalent norm with no Auerbach basis?
+\end{remark}
+
+\subsection*{Acknowledgements}
+The discovery of the weighted Read-norm obstruction and the development of the accompanying Lean~4 formalization were carried out with the assistance of AI tools; all mathematical arguments and formal proofs have been verified in full, with the explicit $c_0$ counterexample machine-checked by the Lean~4 kernel.
+
+\begin{thebibliography}{99}
+\raggedright
+
+\bibitem{Aue29}
+H.~Auerbach, \emph{O polu krzywych wypuk\l ych o \'srednicach sprz\c e\.zonych} (On the area of convex curves with conjugate diameters), Ph.D.\ thesis, University of Lw\'ow, 1929.
+
+\bibitem{BG06}
+P.~Bandyopadhyay and G.~Godefroy, \emph{Linear structures in the set of norm-attaining functionals on a Banach space}, J. Convex Anal. \textbf{13} (2006), 489--497.
+
+\bibitem{Bog13}
+R.~Bogucki, \emph{On explicit constructions of Auerbach bases in separable Banach spaces}, preprint, \href{https://arxiv.org/abs/1308.4429}{arXiv:1308.4429} (2013).
+
+\bibitem{Day62}
+M.~M.~Day, \emph{On the basis problem in normed spaces}, Proc. Amer. Math. Soc. \textbf{13} (1962), 655--658.
+
+\bibitem{God85}
+B.~V.~Godun, \emph{A special class of Banach spaces}, Math. Notes \textbf{37} (1985), 220--223.
+
+\bibitem{God90}
+B.~V.~Godun, \emph{Auerbach bases in Banach spaces that are isomorphic to $\ell_1[0,1]$} (Russian), C. R. Acad. Bulgare Sci. \textbf{43} (1990), 19--21.
+
+\bibitem{GLT93}
+B.~V.~Godun, B.-L.~Lin, and S.~L.~Troyanski, \emph{On Auerbach bases}, Contemp. Math. \textbf{144} (1993), 115--118.
+
+\bibitem{GMZ16}
+A.~J.~Guirao, V.~Montesinos, and V.~Zizler, \emph{Open Problems in the Geometry and Analysis of Banach Spaces}, Springer, Cham, 2016. \doi{10.1007/978-3-319-33572-8}.
+
+\bibitem{HKR20}
+P.~H\'ajek, T.~Kania, and T.~Russo, \emph{Separated sets and Auerbach systems in Banach spaces}, Trans. Amer. Math. Soc. \textbf{373} (2020), 6961--6998. \doi{10.1090/tran/8160}.
+
+\bibitem{HMVZ08}
+P.~H\'ajek, V.~Montesinos, J.~Vanderwerff, and V.~Zizler, \emph{Biorthogonal Systems in Banach Spaces}, CMS Books in Mathematics \textbf{26}, Springer, New York, 2008. \doi{10.1007/978-0-387-68915-9}.
+
+\bibitem{KLMW20}
+V.~M.~Kadets, G.~L\'opez, M.~Mart\'in, and D.~Werner, \emph{Equivalent norms with an extremely nonlineable set of norm attaining functionals}, J. Inst. Math. Jussieu \textbf{19} (2020), 259--279. \doi{10.1017/S1474748018000087}.
+
+\bibitem{Mar43}
+A.~Markouchevitch, \emph{Sur les bases (au sens large) dans les espaces lin\'eaires}, C. R. (Doklady) Acad. Sci. URSS (N.S.) \textbf{41} (1943), 227--229.
+
+\bibitem{MO245516}
+MathOverflow, \emph{Does every separable Banach space have a Markushevich--Auerbach basis?}, question 245516. \url{https://mathoverflow.net/questions/245516}.
+
+\bibitem{OMA304371}
+Open Math Agents, \emph{Formal disproof of \textup{\texttt{mo-245516}}}, pull request 304371, \url{https://github.com/lefttosolve2/open-math-agents/pull/304371}.
+
+\bibitem{OP75}
+R.~I.~Ovsepian and A.~Pe\l czy\'nski, \emph{On the existence of a fundamental total and bounded biorthogonal sequence in every separable Banach space, and related constructions of uniformly bounded orthonormal systems in $L_2$}, Studia Math. \textbf{54} (1975), 149--159.
+
+\bibitem{Pel76}
+A.~Pe\l czy\'nski, \emph{All separable Banach spaces admit for every $\varepsilon > 0$ fundamental total and bounded by $1+\varepsilon$ biorthogonal sequences}, Studia Math. \textbf{55} (1976), 295--304.
+
+\bibitem{Pli86}
+A.~Plichko, \emph{On bounded biorthogonal systems in some function spaces}, Studia Math. \textbf{84} (1986), 25--37.
+
+\bibitem{Read18}
+C.~J.~Read, \emph{Banach spaces with no proximinal subspaces of codimension $2$}, Israel J. Math. \textbf{223} (2018), 493--504. \doi{10.1007/s11856-018-1647-7}.
+
+\bibitem{Rmo17}
+M.~Rmoutil, \emph{Norm-attaining functionals need not contain $2$-dimensional subspaces}, J. Funct. Anal. \textbf{272} (2017), 918--928. \doi{10.1016/j.jfa.2016.10.013}.
+
+\bibitem{Sob41}
+A.~Sobczyk, \emph{Projection of the space $(m)$ on its subspace $(c_0)$}, Bull. Amer. Math. Soc. \textbf{47} (1941), 938--947.
+
+\bibitem{Tse25}
+A.~Tselishchev, \emph{Almost Auerbach, Markushevich and Schauder bases in Hilbert and Banach spaces}, J. Funct. Anal. \textbf{289} (2025), Paper No.~110895; \href{https://arxiv.org/abs/2406.16467}{arXiv:2406.16467}.
+
+\bibitem{Ver99}
+R.~Vershynin, \emph{On $(1+\varepsilon_n)$-bounded M-bases}, Izv. Vyssh. Uchebn. Zaved. Mat. (1999), no.~4, 24--27; English transl., Russian Math. (Iz. VUZ) \textbf{43} (1999), no.~4, 22--25.
+
+\end{thebibliography}
+
+\end{document}
