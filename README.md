@@ -1,6 +1,6 @@
 # Separable Banach spaces with no Auerbach basis
 
-**Maxim Cucimacra** · Preprint · 17 December 2026
+**Maxim Cucimacra** · [Preprint v2](https://github.com/Gigrise/separable-banach-no-auerbach-basis/releases/tag/v2) · 18 December 2026
 
 [Read the paper (PDF)](Cucimacra-Auerbach.pdf) · [LaTeX source](main.tex) · [Lean proof](anc/AuerbachCounterexample.lean) · [Verification instructions](anc/README.txt)
 
